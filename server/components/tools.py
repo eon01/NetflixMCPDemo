@@ -67,9 +67,24 @@ def register_tools(mcp: FastMCP):
         if not results:
             raise ToolError(f"No movies found matching '{title}'.")
 
-        # Exactly one match - return it
+        # Exactly one match - confirm with user via elicitation
         if len(results) == 1:
             movie = results[0]
+            year = movie.release_date.year if movie.release_date else "Unknown year"
+
+            # Ask user to confirm this is the right movie
+            # response_type=bool means the user answers yes/no
+            confirm = await ctx.elicit(
+                message=f"I found '{movie.title}' ({year}). Is this the movie you were looking for?\n"
+                "Type 'yes' to confirm, 'no' to try a different search, or press Enter to cancel.",
+                response_type=bool,
+            )
+
+            # confirm.action is "accept", "decline", or "cancel"
+            # confirm.data is True (yes) or False (no) when action is "accept"
+            # If user declined (Enter), cancelled, or said "no" → stop
+            if confirm.action != "accept" or not confirm.data:
+                raise ToolError("User cancelled the search. Do not retry.")
         # Multiple matches - ask user to choose
         else:
             # Build options with distinguishing info (year + ID)
@@ -81,8 +96,10 @@ def register_tools(mcp: FastMCP):
 
             elicit_result = await ctx.elicit(
                 message=f"While searching for a movie matching '{title}', "
-                "I found multiple matches. Please select the correct one by entering the number:\n"
-                f"{options_text}",
+                "I found multiple matches. "
+                "Please select the correct one by entering the number:\n"
+                f"{options_text}\n"
+                "Press Enter without typing a number to cancel.",
                 response_type=int,
             )
 
@@ -93,7 +110,7 @@ def register_tools(mcp: FastMCP):
                 else:
                     raise ToolError(f"Invalid choice. Enter 1-{len(results)}.")
             else:
-                raise ToolError("Selection cancelled.")
+                raise ToolError("User cancelled the search. Do not retry.")
 
         # Return complete, structured information
         result = {

@@ -1,7 +1,8 @@
-from mcp.shared.context import RequestContext
+# from mcp.shared.context import RequestContext
 
 from fastmcp.client.elicitation import ElicitRequestParams
 from fastmcp.client.elicitation import ElicitResult
+from fastmcp.client.elicitation import RequestContext
 
 
 async def elicitation_handler(

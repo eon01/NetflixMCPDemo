@@ -1290,7 +1290,7 @@ dependencies = [
 requires-dist = [
     { name = "fastmcp", extras = ["openai"], specifier = "==3.0.2" },
     { name = "psycopg2-binary", specifier = "==2.9.11" },
-    { name = "py-key-value-aio", extras = ["redis"], specifier = ">=0.4.4" },
+    { name = "py-key-value-aio", extras = ["redis"], specifier = "==0.4.4" },
     { name = "sqlalchemy", specifier = "==2.0.46" },
 ]
 

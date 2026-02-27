@@ -119,7 +119,10 @@ async def chat(
             # Call the MCP tool
             try:
                 result = await mcp_client.call_tool(tool_name, tool_args)
-                result_text = str(result)
+                # Extract the text from the result's content blocks
+                result_text = "\n".join(
+                    block.text for block in result.content if hasattr(block, "text")
+                )
             except Exception as e:
                 result_text = f"Error: {e}"
 
